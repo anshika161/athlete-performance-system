@@ -1,7 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { useAthlete } from './context/AthleteContext'
+import { useAuth } from './context/AuthContext'
 import Layout from './components/layout/Layout'
-import Setup from './pages/Setup'
+import Login from './pages/Login'
+import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Sessions from './pages/Sessions'
 import Reflections from './pages/Reflections'
@@ -15,16 +16,17 @@ import DisciplineScore from './pages/DisciplineScore'
 import Matches from './pages/Matches'
 
 function ProtectedRoute({ children }) {
-  const { athlete } = useAthlete()
-  return athlete ? children : <Navigate to="/setup" replace />
+  const { auth } = useAuth()
+  return auth ? children : <Navigate to="/login" replace />
 }
 
 export default function App() {
-  const { athlete } = useAthlete()
+  const { auth } = useAuth()
 
   return (
     <Routes>
-      <Route path="/setup" element={athlete ? <Navigate to="/" replace /> : <Setup />} />
+      <Route path="/login"    element={auth ? <Navigate to="/" replace /> : <Login />} />
+      <Route path="/register" element={auth ? <Navigate to="/" replace /> : <Register />} />
       <Route
         path="/*"
         element={

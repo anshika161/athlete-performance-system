@@ -1,28 +1,17 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext } from 'react'
+import { useAuth } from './AuthContext'
 
 const AthleteContext = createContext(null)
 
 export function AthleteProvider({ children }) {
-  const [athlete, setAthleteState] = useState(() => {
-    try {
-      const stored = localStorage.getItem('athlete')
-      return stored ? JSON.parse(stored) : null
-    } catch {
-      return null
-    }
-  })
+  const { auth } = useAuth()
 
-  const setAthlete = (data) => {
-    if (data) {
-      localStorage.setItem('athlete', JSON.stringify(data))
-    } else {
-      localStorage.removeItem('athlete')
-    }
-    setAthleteState(data)
-  }
+  const athlete = auth
+    ? { id: auth.athleteId, name: auth.name, sport: auth.sport }
+    : null
 
   return (
-    <AthleteContext.Provider value={{ athlete, setAthlete }}>
+    <AthleteContext.Provider value={{ athlete }}>
       {children}
     </AthleteContext.Provider>
   )

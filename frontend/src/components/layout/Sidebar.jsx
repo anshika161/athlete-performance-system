@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Activity, BookOpen, CalendarDays,
   AlertCircle, Target, Star, MessageSquare, Heart, Trophy, Medal, LogOut
 } from 'lucide-react'
-import { useAthlete } from '../../context/AthleteContext'
+import { useAuth } from '../../context/AuthContext'
 
 const navItems = [
   { section: 'PHASE 1' },
@@ -23,12 +23,12 @@ const navItems = [
 ]
 
 export default function Sidebar() {
-  const { athlete, setAthlete } = useAthlete()
+  const { auth, setAuth } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = () => {
-    setAthlete(null)
-    navigate('/setup')
+    setAuth(null)
+    navigate('/login')
   }
 
   return (
@@ -44,11 +44,11 @@ export default function Sidebar() {
         </div>
       </div>
 
-      {/* Athlete info */}
+      {/* User info */}
       <div className="px-5 py-4 border-b border-border">
-        <p className="text-xs text-gray-500 mb-1">CURRENT ATHLETE</p>
-        <p className="font-semibold text-white text-sm truncate">{athlete?.name}</p>
-        <p className="text-xs text-gray-500 truncate">{athlete?.sport || 'No sport set'}</p>
+        <p className="text-xs text-gray-500 mb-1">SIGNED IN AS</p>
+        <p className="font-semibold text-white text-sm truncate">{auth?.name}</p>
+        <p className="text-xs text-gray-500 truncate">{auth?.sport || auth?.email}</p>
       </div>
 
       {/* Nav */}
@@ -85,7 +85,7 @@ export default function Sidebar() {
           className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-danger hover:bg-danger/10 transition-colors w-full"
         >
           <LogOut size={17} />
-          Switch Athlete
+          Sign Out
         </button>
       </div>
     </aside>
