@@ -11,6 +11,8 @@ import Goals from './pages/Goals'
 import PerformanceRating from './pages/PerformanceRating'
 import CoachFeedback from './pages/CoachFeedback'
 import Recovery from './pages/Recovery'
+import DisciplineScore from './pages/DisciplineScore'
+import Matches from './pages/Matches'
 
 function ProtectedRoute({ children }) {
   const { athlete } = useAthlete()
@@ -38,6 +40,8 @@ export default function App() {
                 <Route path="/ratings"     element={<PerformanceRating />} />
                 <Route path="/coach"       element={<CoachFeedback />} />
                 <Route path="/recovery"    element={<Recovery />} />
+                <Route path="/discipline"  element={<DisciplineScore />} />
+                <Route path="/matches"     element={<Matches />} />
                 <Route path="*"            element={<Navigate to="/" replace />} />
               </Routes>
             </Layout>

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.athlete.dto.ApiResponse;
 import org.athlete.dto.CalendarResponse;
 import org.athlete.dto.DashboardResponse;
+import org.athlete.dto.DisciplineScoreResponse;
 import org.athlete.dto.MissedSessionsResponse;
 import org.athlete.service.DashboardService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -45,5 +46,11 @@ public class DashboardController {
     public ResponseEntity<ApiResponse<MissedSessionsResponse>> getMissedSessions(
             @PathVariable Long athleteId) {
         return ResponseEntity.ok(ApiResponse.success(dashboardService.getMissedSessions(athleteId)));
+    }
+
+    @GetMapping("/discipline-score")
+    public ResponseEntity<ApiResponse<DisciplineScoreResponse>> getDisciplineScore(
+            @PathVariable Long athleteId) {
+        return ResponseEntity.ok(ApiResponse.success(dashboardService.getDisciplineScore(athleteId)));
     }
 }

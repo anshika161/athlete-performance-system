@@ -3,10 +3,12 @@ package org.athlete.service;
 import lombok.RequiredArgsConstructor;
 import org.athlete.dto.CalendarResponse;
 import org.athlete.dto.DashboardResponse;
+import org.athlete.dto.DisciplineScoreResponse;
 import org.athlete.dto.MissedSessionsResponse;
 import org.athlete.dto.PracticeSessionResponse;
 import org.athlete.model.PracticeSession;
 import org.athlete.repository.PracticeSessionRepository;
+import org.athlete.repository.RecoveryLogRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,7 @@ import java.util.stream.Collectors;
 public class DashboardService {
 
     private final PracticeSessionRepository sessionRepository;
+    private final RecoveryLogRepository recoveryLogRepository;
     private final AthleteService athleteService;
     private final PracticeSessionService practiceSessionService;
 
@@ -189,6 +192,63 @@ public class DashboardService {
             }
         }
         return longest;
+    }
+
+    @Transactional(readOnly = true)
+    public DisciplineScoreResponse getDisciplineScore(Long athleteId) {
+        athleteService.findById(athleteId);
+        LocalDate today = LocalDate.now();
+        LocalDate thirtyDaysAgo = today.minusDays(29);
+
+        // 1. Completion rate (40%) — completed / total sessions in last 30 days
+        long totalLast30 = sessionRepository.countByAthleteIdAndDateBetween(athleteId, thirtyDaysAgo, today);
+        long completedLast30 = sessionRepository.countByAthleteIdAndDateBetweenAndCompletedTrue(athleteId, thirtyDaysAgo, today);
+        double completionRate = totalLast30 > 0 ? (completedLast30 * 100.0 / totalLast30) : 0.0;
+
+        // 2. Consistency rate (30%) — distinct active days / 30
+        List<LocalDate> activeDates = sessionRepository
+                .findDistinctCompletedDatesByAthleteIdBetween(athleteId, thirtyDaysAgo, today);
+        long activeDaysLast30 = activeDates.size();
+        double consistencyRate = Math.min(100.0, activeDaysLast30 * 100.0 / 30.0);
+
+        // 3. Streak score (20%) — current streak / 30, capped at 100
+        List<LocalDate> allCompletedDates = sessionRepository.findAllDistinctCompletedDatesByAthleteId(athleteId);
+        int currentStreak = calculateCurrentStreak(allCompletedDates, today);
+        double streakScore = Math.min(100.0, currentStreak * 100.0 / 30.0);
+
+        // 4. Recovery tracking score (10%) — days with recovery log / 30
+        long recoveryDays = recoveryLogRepository
+                .findByAthleteIdAndDateBetweenOrderByDateAsc(athleteId, thirtyDaysAgo, today).size();
+        double recoveryScore = Math.min(100.0, recoveryDays * 100.0 / 30.0);
+
+        // Weighted overall score
+        double overall = (completionRate * 0.40)
+                + (consistencyRate * 0.30)
+                + (streakScore     * 0.20)
+                + (recoveryScore   * 0.10);
+        overall = Math.round(overall * 10.0) / 10.0;
+
+        String grade;
+        String message;
+        if (overall >= 90)      { grade = "S"; message = "Absolutely elite. Keep dominating."; }
+        else if (overall >= 75) { grade = "A"; message = "Exceptional discipline. You're building something real."; }
+        else if (overall >= 60) { grade = "B"; message = "Solid work. Push for consistency every day."; }
+        else if (overall >= 40) { grade = "C"; message = "Room to grow. Show up more consistently."; }
+        else                    { grade = "D"; message = "Start small. One session at a time."; }
+
+        return DisciplineScoreResponse.builder()
+                .overallScore(overall)
+                .completionRate(Math.round(completionRate * 10.0) / 10.0)
+                .consistencyRate(Math.round(consistencyRate * 10.0) / 10.0)
+                .streakScore(Math.round(streakScore * 10.0) / 10.0)
+                .recoveryScore(Math.round(recoveryScore * 10.0) / 10.0)
+                .currentStreak(currentStreak)
+                .completedLast30(completedLast30)
+                .totalLast30(totalLast30)
+                .activeDaysLast30(activeDaysLast30)
+                .grade(grade)
+                .message(message)
+                .build();
     }
 
     private Map<LocalDate, Long> buildLast7DaysMap(

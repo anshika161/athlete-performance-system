@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Activity, BookOpen, CalendarDays,
-  AlertCircle, Target, Star, MessageSquare, Heart, LogOut
+  AlertCircle, Target, Star, MessageSquare, Heart, Trophy, Medal, LogOut
 } from 'lucide-react'
 import { useAthlete } from '../../context/AthleteContext'
 
@@ -17,6 +17,9 @@ const navItems = [
   { to: '/ratings',     label: 'Performance Rating', icon: Star },
   { to: '/coach',       label: 'Coach Feedback',     icon: MessageSquare },
   { to: '/recovery',    label: 'Recovery',           icon: Heart },
+  { section: 'PHASE 3' },
+  { to: '/discipline',  label: 'Discipline Score',   icon: Medal },
+  { to: '/matches',     label: 'Match Performance',  icon: Trophy },
 ]
 
 export default function Sidebar() {
